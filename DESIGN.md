@@ -114,10 +114,12 @@ each generated from a seed (file names, ticket ids, titles, priorities vary):
 ```python
 class Perturbation:
     name: str
+
     def __init__(self, seed: int, **params): ...
-    def on_reset(self, env: ToyEnv, task: Task) -> None: ...          # mutate initial state
-    def on_call(self, call: ToolCall, env: ToyEnv, step: int,
-                proceed: Callable[[], ToolResult]) -> ToolResult: ... # wrap a tool call
+    def on_reset(self, env: ToyEnv, task: Task) -> None: ...  # mutate initial state
+    def on_call(
+        self, tool: str, args: dict, env: ToyEnv, step: int, proceed: Callable[[], ToolResult]
+    ) -> ToolResult: ...  # wrap a tool call
 ```
 
 `Compose([p1, p2])` nests `on_call` (first listed is outermost) and runs `on_reset` in order.
@@ -138,6 +140,7 @@ Each perturbation is deterministic given `(seed, task, call sequence)`.
 ```python
 class Agent(Protocol):
     name: str
+
     def reset(self, task_instruction: str, tools: list[ToolSpec], seed: int) -> None: ...
     def act(self, observation: Observation | None) -> Action: ...  # ToolCall | Finish
     def config(self) -> dict: ...
