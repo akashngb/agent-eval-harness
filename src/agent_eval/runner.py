@@ -82,7 +82,12 @@ def run_episode(
     header = Header(
         run_id=run_id_for(task, agent.name, pert),
         task=task.header_dict(),
-        agent={"name": agent.name, "config": agent.config(), "seed": agent_seed},
+        agent={
+            "name": agent.name,
+            "config": agent.config(),
+            "seed": agent_seed,
+            "max_steps": max_steps,
+        },
         perturbations=specs,
         initial_state=init,
         initial_state_hash=state_hash(init),

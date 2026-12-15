@@ -39,5 +39,6 @@ strict = true
 files = ["src/agent_eval"]
 
 [[tool.mypy.overrides]]
-module = ["llama_cpp", "llama_cpp.*"]
+module = ["llama_cpp", "llama_cpp.*", "numpy", "numpy.*"]
 ignore_missing_imports = true
+follow_imports = "skip"
