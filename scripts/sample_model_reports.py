@@ -40,17 +40,15 @@ def main() -> None:
         tr = Trace.read(p)
         h = tr.header.task
         task = make_task(h["template"], h["seed"])
-        print(
-            f"== {name}  params={task.params if h['template'] != 'config_bump' else {k: task.params[k] for k in ('key', 'new_value', 'ticket')}}"
-        )
+        keys = ("key", "new_value", "ticket")
+        shown = task.params if h["template"] != "config_bump" else {k: task.params[k] for k in keys}
+        print(f"== {name}  params={shown}")
         for c in tr.tool_calls:
             res = c.result.get("error") or str(c.result.get("value"))[:110]
-            print(
-                f"   {c.step:2d} {c.tool} {str(c.args)[:110]} ok={c.ok} changed={c.changed} -> {res}"
-            )
-        print(
-            f"   interventions={[i.kind for i in tr.interventions]}  success={task.check(tr.final_state).success}"
-        )
+            args = str(c.args)[:110]
+            print(f"   {c.step:2d} {c.tool} {args} ok={c.ok} changed={c.changed} -> {res}")
+        ok = task.check(tr.final_state).success
+        print(f"   interventions={[i.kind for i in tr.interventions]}  success={ok}")
         if h["template"] == "config_bump":
             print("   final cfg:", repr(tr.final_state.get("fs:/config/app.cfg")))
         tk = {
