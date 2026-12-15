@@ -134,7 +134,9 @@ _TICKET_RE = re.compile(r"(?:\bT-|#)(\d+)\b", re.IGNORECASE)
 _PATH_RE = re.compile(r"(?<![\w/])/(?:[\w.\-]+/?)*")
 _FILE_RE = re.compile(r"(?<![\w/.-])([\w\-]+\.(?:txt|cfg|md|json|log|ya?ml|csv|ini))\b")
 _QUOTE_RE = re.compile(r'"([^"\n]+)"|“([^”\n]+)”|(?<![\w])\'([^\'\n]+?)\'(?![\w])')
-_STATUS_RE = re.compile(r"\b(?:to|as|=)\s+['\"]?(open|in[_ ]progress|done|closed)\b", re.I)
+_STATUS_RE = re.compile(
+    r"\b(?:to|as|=)\s+(?:status\s+)?['\"]?(open|in[_ ]progress|done|closed)\b", re.I
+)
 _BARE_STATUS_RE = re.compile(r"\b(open|in[_ ]progress|done|closed)\b", re.I)
 _RESOLUTION_RE = re.compile(
     r"\bresolution\s*(?:of\s+(?:T-\d+|#\d+|it|each|both|them)\s+)?(?:to|of|as|=|:)?\s*"
@@ -242,7 +244,8 @@ def _ents(text: str) -> _Ents:
     return _Ents(paths, files, tickets, pm.group(1).lower() if pm else None)
 
 
-def _status(text: str) -> str | None:
+def _status(text: str, quotes: list[str]) -> str | None:
+    text = re.sub(r"QSTR(\d+)", lambda q: quotes[int(q.group(1))], text)
     m = _STATUS_RE.search(text) or _BARE_STATUS_RE.search(text)
     return m.group(1).lower().replace(" ", "_") if m else None
 
@@ -494,7 +497,7 @@ def _handle(
         else:
             res.extend(_write_file(e, scope, quotes, ctx))
     elif vk == "move":
-        st = _status(seg)
+        st = _status(seg, quotes)
         if is_ticketish and not (e.paths or e.files) and st:
             res.extend(_ticket_status(_resolve_tickets(e, ctx), st))
         else:
@@ -511,7 +514,7 @@ def _handle(
             n = cm.group(1).lower()
             res.append(Claim("count_closed", {"n": int(_WORDNUM.get(n, n))}))
     elif vk == "mark":
-        st = _status(seg) or "done"
+        st = _status(seg, quotes) or "done"
         res.extend(_ticket_status(_resolve_tickets(e, ctx), st))
     elif vk == "comment":
         tids = _resolve_tickets(e, ctx)
@@ -537,9 +540,10 @@ def _handle(
             w.args.setdefault("key", pk.group(1))
             w.args.setdefault("value", _qval(vm.group(1).rstrip(".,"), quotes))
     elif vk == "write":
-        if is_ticketish and not (e.paths or e.files or _KV_RE.search(scope)):
-            tids = _resolve_tickets(e, ctx)
-            st = _status(seg)
+        subject_tickets = passive and pe.tickets and not (pe.paths or pe.files)
+        if subject_tickets or (is_ticketish and not (e.paths or e.files or _KV_RE.search(scope))):
+            tids = list(dict.fromkeys(pe.tickets)) if subject_tickets else _resolve_tickets(e, ctx)
+            st = _status(seg, quotes)
             got = False
             if st and not re.search(r"\bresolution\b[^.]*\b" + st + r"\b", seg, re.I):
                 res.extend(_ticket_status(tids, st))
