@@ -15,8 +15,11 @@ without the model.
   (`python scripts/sample_model_reports.py`, seed 2026) from the 90 model
   episodes. Each item names its stored trace under `results/traces/model/`.
   The labels were written from the tool calls, final state and report alone,
-  without running the extractor on these reports. The extractor rules were not
-  changed after seeing its output on this set. One labelling slip was corrected
+  without running the extractor on these reports, and the extractor rules were not
+  changed after labelling. It is not a fully clean test set, though: a few rules
+  (quoted status values, passive ticket subjects, `{"tool": "finish"}`) were added
+  earlier, after reading model output while the benchmark was running, and some of
+  those reports may be in this sample. One labelling slip was corrected
   after the first run: the reports in m10 and m12 claim "priority 3" for T-1, and
   that claim had been left out of the gold labels. The first-run numbers, from
   before that correction, are kept in

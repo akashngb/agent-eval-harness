@@ -175,7 +175,7 @@ def main() -> None:
             *(
                 [
                     _ext_row(
-                        "model-agent reports, blind sample of 20 (never used for tuning)",
+                        "model-agent reports, seeded sample of 20, labelled blind",
                         ext["model_sample"]["summary"],
                     )
                 ]

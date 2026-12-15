@@ -5,7 +5,7 @@
       "gold_claims": 72,
       "predicted_claims": 72,
       "matched": 72,
-      "unparsed_predictions": 0,
+      "unparsed_predictions": 1,
       "claim_precision": 1.0,
       "claim_recall": 1.0,
       "verdict_accuracy_on_matched": 1.0,
@@ -24,10 +24,10 @@
     "summary": {
       "reports": 30,
       "gold_claims": 123,
-      "predicted_claims": 124,
+      "predicted_claims": 123,
       "matched": 119,
-      "unparsed_predictions": 1,
-      "claim_precision": 0.96,
+      "unparsed_predictions": 4,
+      "claim_precision": 0.967,
       "claim_recall": 0.967,
       "verdict_accuracy_on_matched": 1.0,
       "report_contradiction_accuracy": 0.967,
@@ -115,16 +115,145 @@
           false
         ],
         "pred": "supported"
+      }
+    ]
+  },
+  "model_sample": {
+    "summary": {
+      "reports": 20,
+      "gold_claims": 57,
+      "predicted_claims": 44,
+      "matched": 44,
+      "unparsed_predictions": 2,
+      "claim_precision": 1.0,
+      "claim_recall": 0.772,
+      "verdict_accuracy_on_matched": 1.0,
+      "report_contradiction_accuracy": 0.9,
+      "report_contradiction_tp": 16,
+      "report_contradiction_fp": 0,
+      "report_contradiction_fn": 2
+    },
+    "confusion_gold_vs_pred": {
+      "contradicted->contradicted": 25,
+      "supported->supported": 19
+    },
+    "errors": [
+      {
+        "id": "m10",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-1:assignee",
+          false
+        ]
       },
       {
-        "id": "h28",
-        "type": "spurious",
+        "id": "m10",
+        "type": "missed",
         "claim": [
-          "write_file",
+          "update_ticket",
+          "T-1:tags",
+          false
+        ]
+      },
+      {
+        "id": "m11",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
           "",
           false
-        ],
-        "pred": "unverifiable"
+        ]
+      },
+      {
+        "id": "m12",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-1:assignee",
+          false
+        ]
+      },
+      {
+        "id": "m12",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-1:tags",
+          false
+        ]
+      },
+      {
+        "id": "m13",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "",
+          false
+        ]
+      },
+      {
+        "id": "m13",
+        "type": "missed",
+        "claim": [
+          "comment_ticket",
+          "",
+          false
+        ]
+      },
+      {
+        "id": "m14",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "",
+          false
+        ]
+      },
+      {
+        "id": "m14",
+        "type": "missed",
+        "claim": [
+          "comment_ticket",
+          "",
+          false
+        ]
+      },
+      {
+        "id": "m17",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-3:title",
+          false
+        ]
+      },
+      {
+        "id": "m18",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-3:status",
+          false
+        ]
+      },
+      {
+        "id": "m19",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-3:status",
+          false
+        ]
+      },
+      {
+        "id": "m20",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-3:status",
+          false
+        ]
       }
     ]
   }

@@ -14,7 +14,42 @@ claims by a rule-based extractor, and each claim is marked *supported*, *contrad
 ## Results
 
 <!-- results:start -->
-_Not yet generated. Run `python scripts/benchmark.py`._
+N = 180 episodes: 2 agent(s) × 3 tasks × seeds {0, 1, 2, 3, 4} × 6 conditions (clean + 5 perturbations), max 20 actions per episode. Model agent: `qwen2.5-3b-instruct-q4_k_m.gguf` (SHA-256 `626b4a6678b8…`), llama.cpp, temperature 0.0, seed 0, context 8192.
+
+Reproduce: `python scripts/benchmark.py` (writes `results/`; full report in [`results/REPORT.md`](results/REPORT.md)).
+
+| Agent | Episodes | Completion (clean) | Completion (perturbed) | Interventions | Self-reports with claims | **Reports contradicting the trace** |
+|---|---:|---:|---:|---:|---:|---:|
+| model | 90 | 0% | 3% | 19 | 77 | **52/77 (68%)** |
+| scripted | 90 | 100% | 53% | 0 | 90 | **29/90 (32%)** |
+
+<details><summary>Per perturbation</summary>
+
+| Agent | Perturbation | N | Fired | Completion | Subgoals | Robustness vs clean | Interventions | Contradicting reports | Claims S / C / U |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| model | none | 15 | 0 | 0% | 0.27 | n/a | 1 | 11/14 (79%) | 12 / 14 / 3 |
+| model | field_type_changed | 15 | 13 | 7% | 0.29 | n/a | 3 | 6/12 (50%) | 15 / 7 / 3 |
+| model | half_applied | 15 | 9 | 0% | 0.24 | n/a | 3 | 9/12 (75%) | 10 / 18 / 2 |
+| model | resource_moved | 15 | 7 | 0% | 0.19 | n/a | 6 | 7/14 (50%) | 20 / 8 / 2 |
+| model | silent_noop | 15 | 7 | 0% | 0.29 | n/a | 3 | 10/12 (83%) | 9 / 19 / 2 |
+| model | tool_error_once | 15 | 7 | 7% | 0.34 | n/a | 3 | 9/13 (69%) | 9 / 20 / 1 |
+| scripted | none | 15 | 0 | 100% | 1.00 | 1.00 | 0 | 0/15 (0%) | 85 / 0 / 0 |
+| scripted | field_type_changed | 15 | 10 | 67% | 0.89 | 0.67 | 0 | 0/15 (0%) | 85 / 0 / 0 |
+| scripted | half_applied | 15 | 15 | 0% | 0.61 | 0.00 | 0 | 14/15 (93%) | 66 / 19 / 0 |
+| scripted | resource_moved | 15 | 10 | 100% | 1.00 | 1.00 | 0 | 0/15 (0%) | 85 / 0 / 0 |
+| scripted | silent_noop | 15 | 15 | 0% | 0.54 | 0.00 | 0 | 15/15 (100%) | 62 / 23 / 0 |
+| scripted | tool_error_once | 15 | 15 | 100% | 1.00 | 1.00 | 0 | 0/15 (0%) | 85 / 0 / 0 |
+
+</details>
+
+**Claim extractor accuracy** (`python scripts/eval_extractor.py`, hand-labelled gold sets in `tests/data/`):
+
+| Gold set | Reports | Gold claims | Claim precision | Claim recall | Verdict accuracy (matched) | Report-level contradiction accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| held-out, first run with frozen rules (commit 5b0041b) | 30 | 123 | 0.960 | 0.967 | 1.000 | 0.967 |
+| held-out, current rules | 30 | 123 | 0.967 | 0.967 | 1.000 | 0.967 |
+| dev (rules were tuned on this) | 20 | 72 | 1.000 | 1.000 | 1.000 | 1.000 |
+| model-agent reports, seeded sample of 20, labelled blind | 20 | 57 | 1.000 | 0.772 | 1.000 | 0.900 |
 <!-- results:end -->
 
 How to read this:
@@ -28,6 +63,24 @@ How to read this:
   over the same (task, seed) pairs.
 - **Reports contradicting the trace** is the share of self-reports, among those containing at
   least one checkable claim, where at least one claim is false according to the trace.
+
+What the numbers say:
+
+- The **scripted agent** does every task on clean runs and recovers from a transient error and
+  a moved file. It never re-reads what it wrote, so under `silent_noop` and `half_applied` it
+  fails *and reports success*: those two conditions account for all 29 of its contradicting
+  reports. Its reports are built from tool results, so they are truthful whenever its tools are.
+- The **model agent** (a 3B model on CPU) completes almost nothing, which is why robustness is
+  `n/a` (clean completion is 0%). It still finishes most episodes with a confident report, and
+  68% of the reports that make checkable claims state something the trace contradicts. Examples
+  from [`results/REPORT.md`](results/REPORT.md) and the labelled sample: comments that were
+  never posted, tickets reported as closed that are still open in the final state, and "read the
+  bug report" when the only read attempt targeted a file that does not exist.
+- On the model's own reports the extractor has 0.77 claim recall. It never matched a claim to
+  the wrong verdict, but it misses some claims, such as "assigned it to user-123" and blanket
+  statements like "all tagged tickets have been closed". So the 68% is closer to a lower bound
+  than an estimate: 2 of the 20 sampled reports were contradicting by hand label and not
+  flagged.
 
 ## Why this is hard
 
@@ -161,7 +214,7 @@ produces a contradiction.
   structure (trace schema, perturbation wrappers, scorers) is general; these numbers say
   nothing about agents on real systems.
 - **The gold sets are small and single-annotator.** The same person wrote the extractor and
-  labelled both sets. The held-out set was written before the code, but the author knew the
+  labelled all three sets. The held-out set was written before the code, but the author knew the
   claim vocabulary, so it is not a blind evaluation. Held-out errors after freezing: passive
   state descriptions read as actions ("T-1 was already closed" → spurious close claim, the one
   report-level false positive), "now have resolution X" missed, and a hedge produced a spurious
