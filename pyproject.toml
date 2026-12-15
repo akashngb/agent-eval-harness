@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-eval-harness"
+version = "0.1.0"
+description = "Scores tool-using agents on task completion, interventions, robustness under perturbation, and explanation fidelity."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.6", "mypy>=1.10"]
+llama = ["llama-cpp-python>=0.3"]
+
+[project.scripts]
+agent-eval = "agent_eval.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_eval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src/agent_eval"]
+
+[[tool.mypy.overrides]]
+module = ["llama_cpp", "llama_cpp.*", "numpy", "numpy.*"]
+ignore_missing_imports = true
+follow_imports = "skip"

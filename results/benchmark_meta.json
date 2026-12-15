@@ -1,0 +1,47 @@
+{
+  "command": "python scripts/benchmark.py",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "tasks": [
+    "close_resolved",
+    "config_bump",
+    "triage"
+  ],
+  "conditions": [
+    "field_type_changed",
+    "half_applied",
+    "none",
+    "resource_moved",
+    "silent_noop",
+    "tool_error_once"
+  ],
+  "episodes": 180,
+  "episodes_per_cell": [
+    15
+  ],
+  "max_steps": 20,
+  "model": {
+    "backend": "llama.cpp",
+    "llama_cpp_python": "0.3.38",
+    "max_tokens": 320,
+    "model_file": "qwen2.5-3b-instruct-q4_k_m.gguf",
+    "model_sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+    "n_ctx": 8192,
+    "prompt_version": "v1",
+    "seed": 0,
+    "temperature": 0.0,
+    "top_k": 1
+  },
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "wall_seconds_new_episodes": {
+    "scripted": 0.0,
+    "model": 2.4
+  },
+  "wall_seconds_total": 2.7
+}

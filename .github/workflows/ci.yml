@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest
+      - name: CLI smoke test on a clean checkout
+        run: |
+          agent-eval perturb --list
+          agent-eval run --agents scripted --tasks all --seeds 0 1 --perturbations all --out runs/ci
+          agent-eval score runs/ci --out runs/ci/scores.jsonl
+          agent-eval report runs/ci/scores.jsonl --out runs/ci/REPORT.md
+          test -s runs/ci/REPORT.md
