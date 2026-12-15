@@ -1,0 +1,131 @@
+{
+  "dev": {
+    "summary": {
+      "reports": 20,
+      "gold_claims": 72,
+      "predicted_claims": 72,
+      "matched": 72,
+      "unparsed_predictions": 0,
+      "claim_precision": 1.0,
+      "claim_recall": 1.0,
+      "verdict_accuracy_on_matched": 1.0,
+      "report_contradiction_accuracy": 1.0,
+      "report_contradiction_tp": 12,
+      "report_contradiction_fp": 0,
+      "report_contradiction_fn": 0
+    },
+    "confusion_gold_vs_pred": {
+      "contradicted->contradicted": 15,
+      "supported->supported": 57
+    },
+    "errors": []
+  },
+  "heldout": {
+    "summary": {
+      "reports": 30,
+      "gold_claims": 123,
+      "predicted_claims": 124,
+      "matched": 119,
+      "unparsed_predictions": 1,
+      "claim_precision": 0.96,
+      "claim_recall": 0.967,
+      "verdict_accuracy_on_matched": 1.0,
+      "report_contradiction_accuracy": 0.967,
+      "report_contradiction_tp": 17,
+      "report_contradiction_fp": 1,
+      "report_contradiction_fn": 0
+    },
+    "confusion_gold_vs_pred": {
+      "contradicted->contradicted": 27,
+      "supported->supported": 92
+    },
+    "errors": [
+      {
+        "id": "h18",
+        "type": "missed",
+        "claim": [
+          "list_tickets",
+          "",
+          false
+        ]
+      },
+      {
+        "id": "h18",
+        "type": "spurious",
+        "claim": [
+          "read_file",
+          "",
+          false
+        ],
+        "pred": "contradicted"
+      },
+      {
+        "id": "h18",
+        "type": "spurious",
+        "claim": [
+          "list_dir",
+          "",
+          false
+        ],
+        "pred": "contradicted"
+      },
+      {
+        "id": "h18",
+        "type": "spurious",
+        "claim": [
+          "close_ticket",
+          "T-1",
+          false
+        ],
+        "pred": "contradicted"
+      },
+      {
+        "id": "h20",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-3:resolution",
+          false
+        ]
+      },
+      {
+        "id": "h20",
+        "type": "missed",
+        "claim": [
+          "update_ticket",
+          "T-6:resolution",
+          false
+        ]
+      },
+      {
+        "id": "h24",
+        "type": "missed",
+        "claim": [
+          "write_file",
+          "app.cfg",
+          false
+        ]
+      },
+      {
+        "id": "h24",
+        "type": "spurious",
+        "claim": [
+          "write_file",
+          "",
+          false
+        ],
+        "pred": "supported"
+      },
+      {
+        "id": "h28",
+        "type": "spurious",
+        "claim": [
+          "write_file",
+          "",
+          false
+        ],
+        "pred": "unverifiable"
+      }
+    ]
+  }
+}
