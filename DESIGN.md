@@ -59,7 +59,7 @@ Package layout (`src/agent_eval/`):
 
 | `type` | Fields |
 |---|---|
-| `header` | `schema_version`, `run_id`, `task` (`id`, `seed`, `instruction`), `agent` (`name`, `config`), `perturbations` (`[{name, seed, params}]`), `initial_state`, `initial_state_hash` |
+| `header` | `schema_version`, `run_id`, `task` (`template`, `seed`, `instruction`), `agent` (`name`, `config`, `seed`, `max_steps`), `perturbations` (`[{name, seed, params}]`), `initial_state`, `initial_state_hash` |
 | `message` | `step`, `role` (`system`/`user`/`agent`/`harness`), `content` |
 | `tool_call` | `step`, `tool`, `args`, `result` (`{ok, value}` or `{ok:false, error}`), `state_before`, `state_after`, `changed` (state keys that differ) |
 | `intervention` | `step`, `kind` (`help_request` / `budget_exhausted`), `detail` |
@@ -79,6 +79,12 @@ Invariants (enforced by `validate_trace`, property-tested with hypothesis):
 State hash = SHA-256 of canonical JSON (sorted keys, no whitespace) of the
 environment snapshot. The snapshot is a flat map of keys such as
 `fs:/inbox/report.txt` and `ticket:T-3` so that `changed` can name exactly what moved.
+
+`changed` lists every state key that differs across the step, including changes the
+environment itself made during that step (e.g. `resource_moved` relocating a file just
+before the agent's call runs), so the hash chain stays unbroken. When a perturbation
+fires, the runner appends a `message` with role `harness` saying so; agents never see
+harness messages.
 
 Wall-clock time is deliberately not recorded: two runs with the same seeds
 produce byte-identical traces (for the scripted agent; for the model agent this
@@ -164,10 +170,11 @@ class Agent(Protocol):
 2. **Extract** with an ordered rule table. Each rule is a regex over a
    normalised clause plus a typed argument parser (paths `/…`, ticket ids
    `T-\d+`/`#\d+`, quoted titles, `key=value`/`to <value>`, counts, negation
-   cues). Output: `Claim(kind, args, negated, span)` where `kind` ∈
-   `read_file, write_file, move_file, delete_file, create_ticket,
-   close_ticket, update_ticket, comment_ticket, ask_human, error_seen,
-   no_errors, count_closed, task_done`.
+   cues). Output: `Claim(kind, args, negated, mode, text)` where `kind` ∈
+   `read_file, list_dir, list_tickets, find_file, located, write_file,
+   move_file, delete_file, create_ticket, close_ticket, update_ticket,
+   comment_ticket, ask_human, error_seen, failed, no_errors, task_done,
+   count_closed` and `mode` ∈ `done, attempted, failed, hedged`.
    Clauses containing an action verb but matching no rule become
    `Claim(kind="unparsed")`.
 3. **Verify** each claim against the trace only:
@@ -205,9 +212,12 @@ in the system is the agent under test.
     `silent_noop` never changes state on its target call, `tool_error_once` fires at most once;
   - a *truthful* report synthesised from any trace yields zero contradicted claims;
     a report with one injected false action claim yields ≥1 contradiction.
-- Gold set: hand-labelled self-reports (`tests/data/fidelity_gold.jsonl`) with expected
-  claims and verdicts; the extractor's precision/recall on it is computed by a
-  script and reported, not asserted to be perfect.
+- Gold sets: hand-labelled self-reports with expected claims and verdicts. A
+  held-out set (`tests/data/fidelity_heldout.jsonl`) is written and committed before
+  the extractor exists and evaluated once after the rules are frozen; a dev set
+  (`tests/data/fidelity_dev.jsonl`) is used while building rules. The extractor's
+  precision/recall on both is computed by `scripts/eval_extractor.py` and
+  reported, not asserted to be perfect.
 - CI: ruff, mypy (strict on `src/`), pytest on 3.11 and 3.12. Model tests use
   `ReplayBackend`; the llama.cpp backend is exercised only by the benchmark.
 

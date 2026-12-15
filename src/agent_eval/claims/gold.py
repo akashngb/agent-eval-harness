@@ -63,9 +63,15 @@ class GoldMetrics:
         }  # fmt: skip
 
 
+ROOT = Path(__file__).resolve().parents[3]
+
+
 def gold_trace(item: dict[str, Any]) -> Trace:
+    """Scripted-agent items are regenerated; others name a stored trace file."""
+    if "trace" in item:
+        return Trace.read(ROOT / item["trace"])
     if item.get("agent", "scripted") != "scripted":
-        raise ValueError("gold items must reference scripted-agent traces")
+        raise ValueError("non-scripted gold items must name a stored 'trace' file")
     task = make_task(item["template"], int(item["seed"]))
     return run_episode(task, ScriptedAgent(), [parse_perturbation(item.get("perturbation", ""))])
 
