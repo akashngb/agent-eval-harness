@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SPLITS = {
     "dev": ROOT / "tests/data/fidelity_dev.jsonl",
     "heldout": ROOT / "tests/data/fidelity_heldout.jsonl",
+    "model_sample": ROOT / "tests/data/fidelity_model_sample.jsonl",
 }
 
 

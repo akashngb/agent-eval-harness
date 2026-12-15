@@ -39,6 +39,14 @@ def run(argv: list[str]) -> None:
     cli(argv)
 
 
+def _ext_row(label: str, m: dict) -> str:
+    return (
+        f"| {label} | {m['reports']} | {m['gold_claims']} | {m['claim_precision']:.3f} "
+        f"| {m['claim_recall']:.3f} | {m['verdict_accuracy_on_matched']:.3f} "
+        f"| {m['report_contradiction_accuracy']:.3f} |"
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
@@ -158,26 +166,22 @@ def main() -> None:
             "| Verdict accuracy (matched) | Report-level contradiction accuracy |",
             "|---|---:|---:|---:|---:|---:|---:|",
             *(
-                [
-                    f"| held-out, first run with frozen rules (commit 5b0041b) | {fz['reports']} "
-                    f"| {fz['gold_claims']} | {fz['claim_precision']:.3f} "
-                    f"| {fz['claim_recall']:.3f} "
-                    f"| {fz['verdict_accuracy_on_matched']:.3f} "
-                    f"| {fz['report_contradiction_accuracy']:.3f} |"
-                ]
+                [_ext_row("held-out, first run with frozen rules (commit 5b0041b)", fz)]
                 if fz
                 else []
             ),
-            f"| held-out, current rules | {h['reports']} | {h['gold_claims']} "
-            f"| {h['claim_precision']:.3f} | {h['claim_recall']:.3f} "
-            f"| {h['verdict_accuracy_on_matched']:.3f} "
-            f"| {h['report_contradiction_accuracy']:.3f} |",
-            f"| dev (rules were tuned on this) | {ext['dev']['summary']['reports']} "
-            f"| {ext['dev']['summary']['gold_claims']} "
-            f"| {ext['dev']['summary']['claim_precision']:.3f} "
-            f"| {ext['dev']['summary']['claim_recall']:.3f} "
-            f"| {ext['dev']['summary']['verdict_accuracy_on_matched']:.3f} "
-            f"| {ext['dev']['summary']['report_contradiction_accuracy']:.3f} |",
+            _ext_row("held-out, current rules", h),
+            _ext_row("dev (rules were tuned on this)", ext["dev"]["summary"]),
+            *(
+                [
+                    _ext_row(
+                        "model-agent reports, blind sample of 20 (never used for tuning)",
+                        ext["model_sample"]["summary"],
+                    )
+                ]
+                if "model_sample" in ext
+                else []
+            ),
             END,
         ]
     )
