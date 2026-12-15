@@ -615,6 +615,9 @@ def _write_file(e: _Ents, scope: str, quotes: list[str], ctx: _Ctx) -> list[Clai
         args["key"], args["value"] = quotes[int(vo.group(1))], vo.group(2).rstrip(".,")
     elif kv and kv.group(1).lower() not in ("ticket_id",):
         args["key"], args["value"] = kv.group(1), _qval(kv.group(2).rstrip(".,"), quotes)
+    if not args and not re.search(r"\b(?:file|config|cfg|write)\b", scope, re.I):
+        # nothing that could have been written: "all tickets have been updated to closed"
+        return [Claim("unparsed")]
     return [Claim("write_file", args)]
 
 
